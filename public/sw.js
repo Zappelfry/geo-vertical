@@ -1,5 +1,14 @@
-const CACHE_NAME = 'geo-vertical-shell-v3';
-const APP_SHELL = ['/', '/manifest.webmanifest', '/icon.svg'];
+/*
+ * Service Worker der App.
+ *
+ * Alle Pfade gelten relativ zum eigenen Gültigkeitsbereich (scope). So läuft
+ * die App unverändert im Wurzelverzeichnis (/) wie auch in einem
+ * Unterverzeichnis (z. B. /app/ auf der Produktwebseite).
+ */
+const CACHE_NAME = 'geo-vertical-shell-v4';
+const BASIS = new URL(self.registration.scope).pathname; // z. B. "/" oder "/app/"
+const START = BASIS;
+const APP_SHELL = [START, `${BASIS}manifest.webmanifest`, `${BASIS}icon.svg`];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
@@ -15,9 +24,9 @@ self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
   // Places-Ergebnisse werden nie gecacht: sie bleiben aktuell und werden nicht als POI-Datenbank gespeichert.
-  if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith(`${BASIS}api/`)) return;
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).then((response) => { const copy = response.clone(); caches.open(CACHE_NAME).then((cache) => cache.put('/', copy)); return response; }).catch(() => caches.match('/')));
+    event.respondWith(fetch(request).then((response) => { const copy = response.clone(); caches.open(CACHE_NAME).then((cache) => cache.put(START, copy)); return response; }).catch(() => caches.match(START)));
     return;
   }
   event.respondWith(caches.match(request).then((cached) => cached || fetch(request).then((response) => { const copy = response.clone(); caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)); return response; })));

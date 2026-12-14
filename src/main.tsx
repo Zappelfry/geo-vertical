@@ -11,6 +11,9 @@ createRoot(document.getElementById('root')!).render(
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch((error) => console.error('Service Worker konnte nicht registriert werden:', error));
+    // BASE_URL statt "/": Unter /app/ (Produktwebseite) läge sw.js sonst im
+    // falschen Verzeichnis, und der Gültigkeitsbereich passte nicht.
+    const basis = import.meta.env.BASE_URL;
+    navigator.serviceWorker.register(`${basis}sw.js`, { scope: basis }).catch((error) => console.error('Service Worker konnte nicht registriert werden:', error));
   });
 }
