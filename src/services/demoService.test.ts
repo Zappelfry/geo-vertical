@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { istDemoModus, istEingebettet, demoOrteAus, demoSucheAus, entfernungKm } from './demoService';
+import { istDemoModus, istEingebettet, demoOrteAus, demoSucheAus, demoFernzieleAus, entfernungKm, DEMO_START } from './demoService';
+import { CATEGORIES } from '../constants';
 
 describe('istDemoModus', () => {
   it('erkennt den Parameter', () => {
@@ -90,5 +91,24 @@ describe('demoSucheAus', () => {
 
   it('beachtet die Entfernungsgrenze', () => {
     expect(demoSucheAus(daten, 'Restaurant', 10).map((o) => o.name)).toEqual(['Nahes Restaurant']);
+  });
+});
+
+describe('Demo-Startzustand', () => {
+  it('nutzt nur existierende Kategorien und höchstens fünf', () => {
+    expect(DEMO_START.kategorien.length).toBeLessThanOrEqual(5);
+    for (const k of DEMO_START.kategorien) expect(CATEGORIES).toContain(k);
+  });
+
+  it('findet Fernziele jenseits von 100 km, aber keine nahen Orte', () => {
+    const fern = demoFernzieleAus({
+      standort: { lat: 47.3769, lng: 8.5417 },
+      radiusKm: 50,
+      orte: [
+        { id: 'nah', name: 'Zollikon', lat: 47.34, lng: 8.57, category: 'Orte & Städte' },
+        { id: 'akl', name: 'Auckland', lat: -36.85, lng: 174.76, category: 'Orte & Städte' },
+      ] as never,
+    });
+    expect(fern.map((o) => o.id)).toEqual(['akl']);
   });
 });

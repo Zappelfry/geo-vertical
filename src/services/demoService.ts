@@ -16,6 +16,22 @@ import { POI } from '../constants';
 
 export const DEMO_STANDORT = { lat: 47.3769, lng: 8.5417 }; // Zürich
 
+/**
+ * Womit die Demo startet, damit man sofort sieht, dass etwas da ist.
+ *
+ * Ausgewählt nach dem Datensatz: Diese fünf Kategorien liefern rund um
+ * Zürich echte, unterschiedliche Ziele in vielen Himmelsrichtungen. (Bei
+ * Gipfel, Gewässer u. a. hat Google dort nur allgemeine Sehenswürdigkeiten
+ * geliefert — die taugen nicht als Aushängeschild.)
+ */
+export const DEMO_START = {
+  kategorien: ['Orte & Städte', 'Kirche', 'Museum', 'Restaurant', 'Park'],
+  bisKm: 10,
+};
+
+/** Ab dieser Entfernung gilt ein Ort im Datensatz als Fernziel (Auckland, Rom …). */
+const FERNZIEL_AB_KM = 100;
+
 /** Nur dieser eine Datensatz ist vorgesehen. */
 const ERLAUBTE_DEMOS = ['zurich'];
 
@@ -117,6 +133,15 @@ export function demoOrteAus(
     const km = entfernungKm(daten.standort, ort);
     return km >= abKm && km <= bisKm;
   });
+}
+
+/**
+ * Die Fernziele des Datensatzes (Auckland, Rom, Nairobi …). Sie werden in
+ * der eigenständigen Demo als Finder-Ziele vorbelegt und zeigen, dass die
+ * App auch um den halben Globus peilt.
+ */
+export function demoFernzieleAus(daten: Datensatz): POI[] {
+  return daten.orte.filter((ort) => entfernungKm(daten.standort, ort) > FERNZIEL_AB_KM);
 }
 
 /** Freitextsuche im Datensatz — genügsamer Ersatz für die Textsuche. */

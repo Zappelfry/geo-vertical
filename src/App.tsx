@@ -14,7 +14,7 @@ import { TopBar } from './components/TopBar';
 import { DiagnosticsOverlay } from './components/DiagnosticsOverlay';
 import { BottomNav } from './components/BottomNav';
 import { AppState, initialLocation } from './types';
-import { istDemoModus, demoSprache, DEMO_STANDORT } from './services/demoService';
+import { istDemoModus, istEingebettet, demoSprache, demoDaten, demoFernzieleAus, DEMO_STANDORT, DEMO_START } from './services/demoService';
 import { CATEGORIES, POI } from './constants';
 import { fetchElevation, fetchNearbyPOIs, fetchPlusCode, searchPlaces } from './services/locationService';
 import { AnimatePresence, motion } from 'motion/react';
@@ -26,8 +26,10 @@ const DESIGN_THEMES: DesignTheme[] = ['Classic', 'Technic', 'Nautic', 'Flight', 
 export default function App() {
   const [state, setState] = useState<AppState>({
     view: 'AR',
-    selectedCategories: (() => { const saved = JSON.parse(localStorage.getItem('geo-verticalisation-categories') || '["Orte & Städte"]') as string[]; const migrated = saved.map((category) => category === 'Alle Orte' ? 'Orte & Städte' : category); const valid = migrated.filter((category) => CATEGORIES.includes(category)); return valid.length ? valid : ['Orte & Städte']; })(),
-    rangeKm: 5,
+    // Die Demo startet immer mit einer vorbereiteten Auswahl, damit sofort
+    // Ziele zu sehen sind (siehe DEMO_START).
+    selectedCategories: istDemoModus() ? [...DEMO_START.kategorien] : (() => { const saved = JSON.parse(localStorage.getItem('geo-verticalisation-categories') || '["Orte & Städte"]') as string[]; const migrated = saved.map((category) => category === 'Alle Orte' ? 'Orte & Städte' : category); const valid = migrated.filter((category) => CATEGORIES.includes(category)); return valid.length ? valid : ['Orte & Städte']; })(),
+    rangeKm: istDemoModus() ? DEMO_START.bisKm : 5,
     rangeMinKm: 0,
     rangeLimitKm: 15,
     selectedPOI: null,
@@ -55,6 +57,22 @@ export default function App() {
   const [finderPOIs, setFinderPOIs] = useState<POI[]>(() => JSON.parse(localStorage.getItem('geo-verticalisation-finder') || '[]'));
   const [activeFinderPlaceIds, setActiveFinderPlaceIds] = useState<string[]>(() => JSON.parse(localStorage.getItem('geo-verticalisation-active-finder') || '[]'));
   const [twoWayFinderIds, setTwoWayFinderIds] = useState<string[]>(() => JSON.parse(localStorage.getItem('geo-verticalisation-two-way-finder') || '[]'));
+
+  /*
+   * Eigenständige Demo: Fernziele (Auckland, Rom …) als aktive Finder-Ziele
+   * vorbelegen. Nicht in der Webseiten-Einbettung — dort bestimmt die Seite,
+   * was der Rahmen zeigt. Eigene Finder-Einträge bleiben erhalten.
+   */
+  useEffect(() => {
+    if (!istDemoModus() || istEingebettet()) return;
+    demoDaten()
+      .then((daten) => {
+        const fern = demoFernzieleAus(daten);
+        setFinderPOIs((vorher) => [...fern, ...vorher.filter((p) => !fern.some((f) => f.id === p.id))]);
+        setActiveFinderPlaceIds((vorher) => Array.from(new Set([...vorher, ...fern.map((f) => f.id)])));
+      })
+      .catch(() => { /* Ohne Datensatz bleibt der Finder einfach leer. */ });
+  }, []);
   const [designTheme, setDesignTheme] = useState<DesignTheme>(() => {
     const savedTheme = localStorage.getItem('geo-verticalisation-design');
     return DESIGN_THEMES.includes(savedTheme as DesignTheme) ? savedTheme as DesignTheme : 'Classic';
