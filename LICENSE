@@ -1,0 +1,32 @@
+G(e)o Vertical
+Copyright (c) 2026 Dirk Gerlach. All rights reserved.
+
+This source code is made publicly visible for reference and for private use.
+It is NOT open source.
+
+PERMITTED
+  1. Viewing and reading the source code.
+  2. Cloning, building and running the software for your own private,
+     non-commercial use, including modifications for that purpose.
+
+NOT PERMITTED without prior written permission of the copyright holder
+  1. Redistributing the software or modified versions of it, in source or
+     binary form, including publishing it as a hosted service for others.
+  2. Any commercial use.
+  3. Publishing the software or derivatives of it in any app store
+     (including Apple App Store and Google Play).
+  4. Using the names "G(e)o Vertical" or "Geo Vertical", or the logos, for
+     other products.
+
+Forking this repository on GitHub is permitted solely as provided by the
+GitHub Terms of Service, and only for the permitted uses above.
+
+You are solely responsible for any costs caused by your own API keys
+(e.g. Google Maps Platform) and for complying with the terms of the
+third-party services you use.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE
+USE OF THE SOFTWARE.

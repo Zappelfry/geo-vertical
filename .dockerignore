@@ -1,0 +1,25 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+.git
+
+# design/ nicht pauschal ausschließen: App.tsx importiert von dort das Logo
+# (design/logo/geo-vertical-logo-cropped.png). Stattdessen gezielt das
+# Arbeitsmaterial weglassen, das das Bild sonst aufbläht.
+design/Screenshots_Orig
+design/uploads
+design/Webseite/node_modules
+design/Webseite/dist
+design/Webseite/.astro
+design/Webseite/entwuerfe
+design/Webseite/scripts/.osm-cache
+design/Webseite/data
+design/*.zip
+design/*.psd
+design/*.jpg
+design/*.html
+
+Screenshots_Orig
+*.zip

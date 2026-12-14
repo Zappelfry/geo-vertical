@@ -1,0 +1,13 @@
+{
+  "name": "G(e)o Vertical",
+  "short_name": "G(e)o Vertical",
+  "description": "Richtungsbasierte AR-Navigation für Orte und Ziele.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a141e",
+  "theme_color": "#0a141e",
+  "lang": "de",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
